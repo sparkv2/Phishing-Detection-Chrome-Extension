@@ -32,14 +32,29 @@ const EMAILS = [
     body: `<p>Dear user,</p><p>Your Office 365 password expires today. Failure to verify will result in your mailbox being disabled.</p><p>Click below to keep your current password. You will need to enter your password to confirm.</p><p><a class="btn" href="https://bit.ly/3xYz-o365">Keep my password</a></p>` },
   { name: 'Mark (CEO)', email: 'mark.ceo.office@outlook.com', subject: 'Quick favor',
     body: `<p>Hi,</p><p>Are you available? I need a favor. I'm in a meeting and can't talk. I need you to buy 5 gift cards for a client today, keep this confidential.</p><p>Reply with the codes as soon as possible.</p><p>Mark</p>` },
+  // Yellow (warning signs, not a confirmed scam): a brand name on a free email account.
+  { name: 'Costco Membership', email: 'costco.member.rewards@gmail.com', subject: 'Your membership rewards are waiting',
+    body: `<p>Hello member,</p><p>Your annual Executive reward is now available. You can view it in your account the next time you sign in.</p><p>Thank you for being a member.</p>` },
   { name: 'Amazon.com', email: 'shipment-tracking@amazon.com', subject: 'Your order has shipped',
     body: `<p>Hello Jordan,</p><p>Your order of "USB-C Charging Cable (2-pack)" has shipped and should arrive on Thursday.</p><p>You can track your package anytime from Your Orders.</p><p><a class="btn" href="https://www.amazon.com/gp/your-account/order-history">View your order</a></p><p>Thanks for shopping with us.</p>` },
   { name: 'Sarah Kim', email: 'sarah.kim@acme-design.example', subject: 'Notes from today\'s meeting',
     body: `<p>Hi team,</p><p>Thanks for a great meeting today. I've put the notes and next steps in the shared doc so we can review them before Friday.</p><p>The main decisions were to move the launch to March and to hire one more designer.</p><p><a href="https://docs.google.com/document/d/example">Meeting notes</a></p><p>Sarah</p>` },
+  // Yellow: the address contains the company's name, so Tripwire isn't sure it's official ("I know this sender").
+  { name: 'Hartwell Lumber', email: 'orders@hartwelllumbermail.example', subject: 'Your order is ready for pickup',
+    body: `<p>Hi Jordan,</p><p>Good news: your deck boards and fasteners are ready for pickup at our Riverside yard any time on Saturday morning.</p><p>Bring your order number (HL-20931) to the front desk.</p><p>Hartwell Lumber</p>` },
   { name: 'DHL Express', email: 'noreply@dhl-delivery-notice.top', subject: 'Package on hold: delivery fee unpaid',
     body: `<p>Dear Customer,</p><p>Your package could not be delivered because a processing fee of $1.99 is unpaid. Pay the fee within 48 hours or your package will be returned.</p><p><a class="btn" href="https://dhl.com.redelivery-fee.top/pay">Pay now</a></p>` },
+  // Yellow (once opened): the link text shows the library's address, but the link goes somewhere else.
+  { name: 'Riverside Library', email: 'news@riversidelibrary.example', subject: 'A book you reserved is ready',
+    body: `<p>Hi Jordan,</p><p>The book you placed on hold is waiting for you at the front desk. It will be held for 7 days.</p><p>See your holds at <a href="https://holds-portal-login.example/rl">www.riversidelibrary.example/holds</a></p>` },
+  // Yellow (once opened): pressure, a generic greeting, a payment request and a shortened link, but no direct ask for a password or money.
+  { name: 'Account Services', email: 'notices@stream-plus-account.example', subject: 'Your subscription expires in 24 hours',
+    body: `<p>Dear Customer,</p><p>We were unable to renew your subscription. Your account will be suspended in 24 hours unless you update your payment details.</p><p><a class="btn" href="https://bit.ly/sp-renew">Renew now</a></p>` },
   { name: 'Dana Reyes', email: 'dana@northwlnd-supplies.example', subject: 'Re: Invoice 4471 - updated payment details',
     body: `<p>Hi,</p><p>Thanks for confirming the order. Before you process invoice 4471, please note our bank details have changed because our old account is under audit.</p><p>Please send the payment to the new account below:</p><p>IBAN: GB82 WEST 1234 5698 7654 32<br>Account name: Northwind Supplies Ltd</p><p>Kindly confirm once the transfer is done, it is urgent as we need to ship today.</p><p>Dana</p>` },
+  // Yellow (once opened): an "overdue invoice" that is really a web page (.pdf.html), with pressure to open it now.
+  { name: 'Accounts Payable', email: 'ap@supplier-invoices.example', subject: 'Invoice 8812',
+    body: `<p>Hello,</p><p>We have an overdue invoice on your account for last month's order. Please open the attached Invoice_8812.pdf.html immediately to view the details.</p><p>Regards,<br>Accounts Payable</p>` },
   { name: 'Netflix', email: 'info@mailer.netflix.com', subject: 'New on Netflix this week',
     body: `<p>Hi Jordan,</p><p>Here are the new shows and movies added this week that we think you'll love. Don't miss the season finale streaming now.</p><p><a href="https://www.netflix.com/browse">Start watching</a></p>` },
 ];
