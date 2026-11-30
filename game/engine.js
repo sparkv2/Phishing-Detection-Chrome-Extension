@@ -8,7 +8,12 @@
 //   credits   earned for right answers, spent at forts.
 (function (root) {
   'use strict';
-  const QUESTIONS = (typeof module === 'object' && module.exports) ? require('./questions.js') : root.TW_GAME_QUESTIONS;
+  // Multiple-choice questions (questions.js) and "click the red flags" emails (emails.js) share one pool.
+  const node = typeof module === 'object' && module.exports;
+  const QUESTIONS = [...(node ? require('./questions.js') : root.TW_GAME_QUESTIONS), ...(node ? require('./emails.js') : (root.TW_GAME_EMAILS || []))];
+  // The red-flag spot ids of an email question.
+  const flagsOf = (q) => Object.keys(q.spots || {}).filter((k) => q.spots[k].flag);
+  const MAX_MISTAKES = 1; // an email question still counts as right with one wrong click
 
   const DISTANCE = 1200;
   const LANDMARKS = [
@@ -67,6 +72,7 @@
     if (!pool.length) { s.used = []; pool = QUESTIONS.slice(); }
     const q = pool[Math.floor(random(s) * pool.length)];
     s.used.push(q.id);
+    if (q.type === 'email') return q; // nothing to shuffle: the player clicks parts of the email
     // Shuffle the options so the right answer isn't always in the same place.
     const order = q.options.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(random(s) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
@@ -105,14 +111,25 @@
   }
 
   // Answer a question. Returns { correct, cost, shieldUsed, explain }.
+  // Multiple choice: `choice` is the option index. Email: `choice` is { found: [spot ids], mistakes: number }.
   function answer(s, q, choice) {
     s.asked += 1;
-    if (choice === q.answer) { s.correct += 1; s.credits += REWARD; return { correct: true, cost: 0, shieldUsed: false, explain: q.explain }; }
-    if (s.shields > 0) { s.shields -= 1; return { correct: false, cost: 0, shieldUsed: true, explain: q.explain }; }
+    if (q.type === 'email') {
+      const flags = flagsOf(q);
+      const found = new Set((choice && choice.found) || []);
+      const allFound = flags.every((f) => found.has(f));
+      return settle(s, allFound && ((choice && choice.mistakes) || 0) <= MAX_MISTAKES,
+        allFound ? 'You found every red flag.' : `You found ${flags.filter((f) => found.has(f)).length} of ${flags.length} red flags.`);
+    }
+    return settle(s, choice === q.answer, q.explain);
+  }
+  function settle(s, correct, explain) {
+    if (correct) { s.correct += 1; s.credits += REWARD; return { correct: true, cost: 0, shieldUsed: false, explain }; }
+    if (s.shields > 0) { s.shields -= 1; return { correct: false, cost: 0, shieldUsed: true, explain }; }
     const cost = PACES[s.pace].penalty;
     s.trust -= cost;
     if (s.trust <= 0) finish(s);
-    return { correct: false, cost, shieldUsed: false, explain: q.explain };
+    return { correct: false, cost, shieldUsed: false, explain };
   }
 
   // Rest for a day: a patch kit restores 25 trust, resting without one restores 8.
@@ -155,7 +172,7 @@
     return 'Lucky Traveller';
   }
 
-  const api = { DISTANCE, LANDMARKS, ROLES, PACES, SHOP, QUESTIONS, create, travel, answer, rest, buy, score, rank, pickQuestion };
+  const api = { DISTANCE, LANDMARKS, ROLES, PACES, SHOP, QUESTIONS, MAX_MISTAKES, flagsOf, create, travel, answer, rest, buy, score, rank, pickQuestion };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.TW_Game = api;
 })(typeof self !== 'undefined' ? self : globalThis);

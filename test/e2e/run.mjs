@@ -213,6 +213,17 @@ try {
       await sleep(50);
       const text = await p.eval(`return document.getElementById('app').textContent;`);
       if (/You reached Secure Harbor|Expedition over/.test(text)) break;
+      // An email question: click every red flag (looked up from the question's id), then continue.
+      const emailFlags = await p.eval(`
+        const panel = document.querySelector('[data-qid]'); if (!panel || !panel.querySelector('.mail') || panel.querySelector('.feedback')) return null;
+        const q = TW_Game.QUESTIONS.find((x) => x.id === panel.dataset.qid); return TW_Game.flagsOf(q);`);
+      if (emailFlags) {
+        for (const f of emailFlags) await p.eval(`document.querySelector('.spot[data-spot="${f}"]').click(); return true;`);
+        const fb = await p.eval(`return document.querySelector('.feedback') ? document.querySelector('.feedback').textContent : null;`);
+        assert(fb && /Right!/.test(fb), 'email question should be right after clicking every red flag: ' + fb);
+        assert(await click('Continue') || await click('See what happened'), 'continue after email');
+        continue;
+      }
       const want = await p.eval(`
         const qText = [...document.querySelectorAll('.panel p')].map((x) => x.textContent).find((t) => TW_Game.QUESTIONS.some((q) => q.q === t));
         if (!qText || !document.querySelector('.choice:not(:disabled)')) return null;

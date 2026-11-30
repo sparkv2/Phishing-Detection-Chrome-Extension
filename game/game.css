@@ -64,5 +64,27 @@ input[type=text]:focus { border-color: var(--amber); outline: none; }
 .feedback.good { border-left-color: var(--good); }
 .feedback.bad { border-left-color: var(--bad); }
 .big { font-size: 40px; color: var(--amber); margin: 6px 0; }
+/* Email questions: an email window with clickable parts. Written like an email client, not the game's terminal. */
+.mail { background: #f7f8fa; color: #1f2328; border-radius: 6px; margin: 12px 0; overflow: hidden; font: 15px/1.55 "Segoe UI", Roboto, Arial, sans-serif; }
+.mail-head { background: #e9edf2; padding: 10px 14px; border-bottom: 1px solid #d0d7de; }
+.mail-head > div { margin: 2px 0; word-break: break-word; }
+.mail .lbl { display: inline-block; min-width: 72px; color: #57606a; font-size: 13px; }
+.mail-body { padding: 12px 14px 4px; }
+.mail-body p { margin: 0 0 10px; }
+.mail-att { margin: 4px 0 12px; }
+.mail-hover { background: #1f2328; color: #d0d7de; font: 12px/1.4 var(--font); padding: 6px 12px; min-height: 18px; word-break: break-all; }
+.mail-hover.on { color: #ffc857; }
+.spot { cursor: pointer; border-radius: 3px; border-bottom: 2px dotted transparent; }
+.spot:hover, .spot:focus-visible { background: #fff1c2; border-bottom-color: #b26a00; outline: none; }
+.spot-link { color: #0b57d0; text-decoration: underline; }
+.spot.found { background: #d3f5df; border-bottom: 2px solid #1a7f37; color: #0f5323; }
+.spot.miss { background: #fde2e2; border-bottom: 2px solid #c62828; color: #7f1d1d; text-decoration: line-through; }
+.spot.missed { background: #fff1c2; outline: 2px dashed #b26a00; }
+.spot[aria-disabled="true"] { cursor: default; }
+.mailstatus { color: var(--amber); margin: 6px 0; }
+.findings .note { margin: 6px 0; padding: 6px 10px; border-left: 4px solid var(--dim); background: rgba(0, 0, 0, .2); }
+.findings .note.good { border-left-color: var(--good); }
+.findings .note.bad { border-left-color: var(--bad); }
+.findings .note.missed { border-left-color: var(--amber); }
 .shopitem { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
 .shopitem:last-child { border-bottom: 0; }

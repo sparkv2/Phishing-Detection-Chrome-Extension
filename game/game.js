@@ -147,7 +147,20 @@
   }
 
   // ---------- a question ----------
+  // The result of an answer, the explanation, and the Continue button, shown under the question.
+  function showResult(done, r, fort) {
+    const head = r.correct ? `Right! +15 credits.` : r.shieldUsed ? 'Not quite, but your 2FA security key blocked the attack (keys -1).' : `Not quite. The scammers got through: trust -${r.cost}.`;
+    done.append(h('div', { class: 'feedback ' + (r.correct ? 'good' : 'bad') }, h('p', {}, h('b', {}, head)), h('p', {}, r.explain)));
+    const next = btn(state.over ? 'See what happened' : 'Continue', () => (state.over ? end() : trail([r.correct ? 'You handled it well.' : 'You learn from the mistake and press on.'], fort)), { 'data-primary': true });
+    done.append(h('div', { class: 'row' }, next));
+    primary = next;
+    next.focus({ preventScroll: true });
+    done.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  const logPanel = (lines) => h('section', { class: 'panel log' }, lines.map((t) => h('p', { class: t.startsWith('!') ? 'event' : '' }, t.replace(/^!/, ''))));
+
   function ask(q, lines, fort, atLandmark) {
+    if (q.type === 'email') return askEmail(q, lines, fort, atLandmark);
     const opts = h('div', { class: 'choices' });
     const done = h('div', {});
     let answered = false;
@@ -157,17 +170,83 @@
       answered = true;
       const r = G.answer(state, q, i);
       opts.querySelectorAll('.choice').forEach((b) => { b.disabled = true; const n = Number(b.dataset.i); if (n === q.answer) b.classList.add('right'); else if (n === i) b.classList.add('wrong'); });
-      const head = r.correct ? `Right! +15 credits.` : r.shieldUsed ? 'Not quite, but your 2FA security key blocked the attack (keys -1).' : `Not quite. The scammers got through: trust -${r.cost}.`;
-      done.append(h('div', { class: 'feedback ' + (r.correct ? 'good' : 'bad') }, h('p', {}, h('b', {}, head)), h('p', {}, r.explain)));
-      const next = btn(state.over ? 'See what happened' : 'Continue', () => (state.over ? end() : trail([r.correct ? 'You handled it well.' : 'You learn from the mistake and press on.'], fort)), { 'data-primary': true });
-      done.append(h('div', { class: 'row' }, next));
-      primary = next;
-      next.focus({ preventScroll: true });
-      done.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      showResult(done, r, fort);
     }
-    screen(stats(), trailView(),
-      h('section', { class: 'panel log' }, lines.map((t) => h('p', { class: t.startsWith('!') ? 'event' : '' }, t.replace(/^!/, '')))),
-      h('section', { class: 'panel' }, h('h2', {}, atLandmark ? 'Challenge' : 'A message arrives on the road'), h('p', {}, q.q), opts, done));
+    screen(stats(), trailView(), logPanel(lines),
+      h('section', { class: 'panel', 'data-qid': q.id }, h('h2', {}, atLandmark ? 'Challenge' : 'A message arrives on the road'), h('p', {}, q.q), opts, done));
+  }
+
+  // ---------- an email question: click the red flags ----------
+  // Each clickable part is a span (so it wraps like normal text) that works with the mouse and the keyboard.
+  // Red flags turn green with an explanation; harmless parts count as a mistake and say why they're fine.
+  // It ends when every flag is found, after too many mistakes, or when the player presses "I'm done".
+  function askEmail(q, lines, fort, atLandmark) {
+    const flags = G.flagsOf(q);
+    const found = new Set();
+    let mistakes = 0, over = false;
+    const spotEls = new Map();
+    const status = h('p', { class: 'mailstatus', 'aria-live': 'polite' });
+    const notes = h('div', { class: 'findings' });
+    const done = h('div', {});
+    const HOVER_HINT = 'Tip: point at a link (or tab to it) to see where it really goes.';
+    const hover = h('div', { class: 'mail-hover' }, HOVER_HINT);
+    const seg = (s) => {
+      if (typeof s === 'string') return s;
+      const [text, id, href] = s;
+      const el = h('span', { class: 'spot' + (href ? ' spot-link' : ''), role: 'button', tabindex: '0', 'data-spot': id,
+        'aria-label': href ? `${text} (link to ${href})` : text }, text);
+      el.addEventListener('click', () => pick(id));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id); } });
+      if (href) {
+        const show = () => { hover.textContent = '→ ' + href; hover.classList.add('on'); };
+        const hide = () => { hover.textContent = HOVER_HINT; hover.classList.remove('on'); };
+        el.addEventListener('mouseenter', show); el.addEventListener('focus', show);
+        el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide);
+      }
+      spotEls.set(id, el);
+      return el;
+    };
+    const e = q.email;
+    const mail = h('div', { class: 'mail' },
+      h('div', { class: 'mail-head' },
+        h('div', {}, h('span', { class: 'lbl' }, 'From'), h('b', {}, Array.isArray(e.name) ? seg(e.name) : e.name), ' <', e.address.map(seg), '>'),
+        h('div', {}, h('span', { class: 'lbl' }, 'Subject'), e.subject.map(seg))),
+      h('div', { class: 'mail-body' }, e.body.map((p) => h('p', {}, p.map(seg))),
+        e.attachments ? h('div', { class: 'mail-att' }, h('span', { class: 'lbl' }, 'Attachment'), e.attachments.map(seg)) : null),
+      hover);
+    const doneBtn = btn('I\'m done', () => finish(), { class: 'ghost' });
+    function update() {
+      status.textContent = `Red flags found: ${found.size} of ${flags.length}  ·  Mistakes: ${mistakes} (${G.MAX_MISTAKES} allowed)`;
+    }
+    function pick(id) {
+      const el = spotEls.get(id);
+      if (over || !el || el.classList.contains('picked')) return;
+      el.classList.add('picked');
+      const sp = q.spots[id];
+      if (sp.flag) { found.add(id); el.classList.add('found'); notes.append(h('p', { class: 'note good' }, h('b', {}, '✓ Red flag: '), sp.why)); }
+      else { mistakes += 1; el.classList.add('miss'); notes.append(h('p', { class: 'note bad' }, h('b', {}, '✕ Not a red flag: '), sp.why)); }
+      update();
+      if (found.size === flags.length || mistakes > G.MAX_MISTAKES) finish();
+    }
+    function finish() {
+      if (over) return;
+      over = true;
+      doneBtn.remove();
+      for (const f of flags) if (!found.has(f)) {
+        spotEls.get(f).classList.add('missed');
+        notes.append(h('p', { class: 'note missed' }, h('b', {}, '! Missed red flag: '), q.spots[f].why));
+      }
+      spotEls.forEach((el) => { el.setAttribute('aria-disabled', 'true'); el.tabIndex = -1; });
+      showResult(done, G.answer(state, q, { found: [...found], mistakes }), fort);
+    }
+    update();
+    screen(stats(), trailView(), logPanel(lines),
+      h('section', { class: 'panel', 'data-qid': q.id },
+        h('h2', {}, atLandmark ? 'Challenge: spot the red flags' : 'An email arrives on the road'),
+        h('p', {}, q.q, ' ', h('span', { class: 'muted' }, `There ${flags.length === 1 ? 'is 1 red flag' : `are ${flags.length} red flags`} to find: click them.`)),
+        mail, status, notes, h('div', { class: 'row' }, doneBtn), done));
+    // Don't focus a clickable part: its highlight would give away where a spot is. Keyboard users press Tab.
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
 
   // ---------- the fort's store ----------
