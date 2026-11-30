@@ -10,6 +10,7 @@
 ### Inbox Expedition (new)
 - A trail game, opened with **Play the game** in the popup. Pick a role and a pace, then lead a mail cart past 11 stops (Password Pass, Look-alike Lake, Link River, Gift Card Gulch...) to Secure Harbor. Each stop asks a cybersecurity question about what Tripwire checks for, with an explanation either way. Wrong answers cost trust unless you carry a 2FA security key; forts sell supplies; random events help or hurt. 36 questions, shuffled each time; your best score is kept on this computer only. Runs entirely in the extension, with no network access.
 - **"Spot the red flags" email challenges.** 10 questions show a whole email (sender, subject, body, links and attachments) and ask you to click everything suspicious: a look-alike domain, pressure wording, a lying link, a `.pdf.html` attachment, gift-card requests... Harmless parts can be clicked too, and explain why they're fine. Pointing at a link shows where it really goes, like hovering in a real inbox. Find every red flag with at most one mistake to get it right; anything missed is revealed with an explanation.
+- A faint background of falling green 1s and 0s behind the game (still, for people who turn on reduced motion; paused while the tab is hidden).
 - The popup's colour legend now matches the current red and yellow rules.
 
 ### Red and yellow
