@@ -35,8 +35,11 @@
   </div>
 
   <div class="box game">
-    <p><b>Inbox Expedition</b> <span class="muted">— a trail game that tests your scam-spotting skills.</span></p>
-    <button id="gameBtn" class="btn">Play the game</button>
+    <p><b>Learn to spot scams</b> <span class="muted">— play Inbox Expedition, a trail game, or try short practice lessons.</span></p>
+    <div class="learn">
+      <button id="gameBtn" class="btn">Play the game</button>
+      <button id="practiceLink" class="btn secondary">Practice lessons</button>
+    </div>
   </div>
 
   <details class="box legend" open>
@@ -53,7 +56,6 @@
     <label class="row"><input type="checkbox" id="guardEnabled"> Protect the pages I open: warn on fake login pages and known scam sites. <span class="muted">Needs permission to run on all websites.</span></label>
     <label class="row sub"><input type="checkbox" id="pwAlert"> Password alert: warn if I type my Google, Microsoft or Yahoo password on another site. <span class="muted">Stores only a scrambled fragment, never the password.</span></label>
     <label class="row"><input type="checkbox" id="aiEnabled"> On-device AI check: Chrome's built-in model reads opened emails (any language) and writes the summary. <span class="muted" id="aiStatus"></span></label>
-    <p class="muted"><a href="#" id="practiceLink">Practice spotting phishing →</a></p>
   </details>
 
   <details class="box">
