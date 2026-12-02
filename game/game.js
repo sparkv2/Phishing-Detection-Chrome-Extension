@@ -149,6 +149,9 @@
   // ---------- a question ----------
   // The result of an answer, the explanation, and the Continue button, shown under the question.
   function showResult(done, r, fort) {
+    // The answer has already changed trust, credits or keys: redraw the stats bar now, not after "Continue".
+    const bar = document.querySelector('.stats');
+    if (bar) bar.replaceWith(stats());
     const head = r.correct ? `Right! +15 credits.` : r.shieldUsed ? 'Not quite, but your 2FA security key blocked the attack (keys -1).' : `Not quite. The scammers got through: trust -${r.cost}.`;
     done.append(h('div', { class: 'feedback ' + (r.correct ? 'good' : 'bad') }, h('p', {}, h('b', {}, head)), h('p', {}, r.explain)));
     const next = btn(state.over ? 'See what happened' : 'Continue', () => (state.over ? end() : trail([r.correct ? 'You handled it well.' : 'You learn from the mistake and press on.'], fort)), { 'data-primary': true });

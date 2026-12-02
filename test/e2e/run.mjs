@@ -243,6 +243,39 @@ try {
     await closeTab(p);
   });
 
+  await check('Inbox Expedition: trust and keys update as soon as a question is answered', async () => {
+    const p = await chrome.openExtensionPage('game/game.html');
+    const click = (text) => p.eval(`const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes(${JSON.stringify(text)}) && !x.disabled); if (b) b.click(); return !!b;`);
+    // The stats bar cells, in order: day, miles, trust, 2FA keys, patch kits, credits.
+    const bar = () => p.eval(`return [...document.querySelectorAll('.stats .stat b')].map((b) => b.textContent);`);
+    await p.waitFor(`document.querySelector('button')`, 10000, 'title screen');
+    assert(await click('Start a new expedition'), 'start button');
+    assert(await click('Hit the trail'), 'hit the trail button');
+    let checked = false;
+    for (let turn = 0; turn < 40 && !checked; turn++) {
+      await sleep(50);
+      const wrong = await p.eval(`
+        const panel = document.querySelector('[data-qid]'); if (!panel || panel.querySelector('.mail') || !document.querySelector('.choice:not(:disabled)')) return null;
+        const q = TW_Game.QUESTIONS.find((x) => x.id === panel.dataset.qid); return q ? (q.answer + 1) % q.options.length : null;`);
+      if (wrong === null) {
+        const onEmail = await p.eval(`return !!document.querySelector('.mail');`);
+        if (onEmail) { assert(await click("I'm done"), "I'm done"); assert(await click('Continue') || await click('See what happened'), 'continue'); continue; }
+        assert(await click('Continue on the trail'), 'continue on the trail');
+        continue;
+      }
+      const before = await bar();
+      assert(await p.eval(`document.querySelector('.choice[data-i="${wrong}"]').click(); return true;`), 'wrong answer');
+      const after = await bar();
+      const fb = await p.eval(`return document.querySelector('.feedback').textContent;`);
+      const cost = /trust -(\d+)/.exec(fb);
+      if (cost) assert(Number(after[2]) === Number(before[2]) - Number(cost[1]), `trust should drop by ${cost[1]} right away: ${before[2]} -> ${after[2]}`);
+      else assert(Number(after[3]) === Number(before[3]) - 1, `2FA keys should drop by 1 right away: ${before[3]} -> ${after[3]} (${fb})`);
+      checked = true;
+    }
+    assert(checked, 'never reached a multiple-choice question');
+    await closeTab(p);
+  });
+
   await check('no JavaScript errors on any page', async () => {
     assert(!errors.length, errors.slice(0, 5).join('\n'));
   });
